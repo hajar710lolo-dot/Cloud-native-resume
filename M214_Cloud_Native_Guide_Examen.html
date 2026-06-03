@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M214 – Cloud Native | Guide d'Examen</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --code-bg: #0d1117;
+    --highlight: rgba(0,212,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0d14 0%, #0f1a2e 50%, #0a0d14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    background: rgba(0,212,255,0.05);
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #ffffff 0%, #00d4ff 60%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 600px;
+    margin: 0 auto 30px;
+    font-weight: 300;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,13,20,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav ul { list-style: none; display: inline-flex; gap: 0; }
+  nav a {
+    display: block;
+    padding: 14px 18px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* ── PART HEADER ── */
+  .part-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 50px 0 30px;
+    padding: 24px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+  }
+  .part-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .part-header h2 { font-size: 22px; font-weight: 700; color: #fff; }
+
+  /* ── SECTION ── */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 16px 22px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header:hover { background: rgba(0,212,255,0.04); }
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .section-header h3 { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; }
+  .toggle-icon { color: var(--text-muted); font-size: 12px; transition: transform 0.3s; }
+  .section.collapsed .toggle-icon { transform: rotate(-90deg); }
+  .section-body { padding: 22px; }
+  .section.collapsed .section-body { display: none; }
+
+  /* ── DEFINITION CARDS ── */
+  .def-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  .def-card {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .def-card:hover { border-color: rgba(0,212,255,0.4); }
+  .def-term {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .def-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.6; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13.5px; }
+  .compare-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .compare-table td { padding: 10px 14px; border: 1px solid var(--border); color: var(--text-dim); vertical-align: top; }
+  .compare-table tr:hover td { background: rgba(0,212,255,0.03); }
+
+  /* ── COMMAND TABLE ── */
+  .cmd-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .cmd-table th {
+    background: rgba(0,212,255,0.07);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .cmd-table td { padding: 8px 14px; border-bottom: 1px solid rgba(30,45,69,0.5); vertical-align: top; }
+  .cmd-table tr:last-child td { border-bottom: none; }
+  .cmd-table tr:hover td { background: rgba(0,212,255,0.03); }
+  .cmd-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #fbbf24;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .cmd-table td:last-child { color: var(--text-dim); font-size: 13.5px; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: #a3e635;
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    opacity: 0.7;
+  }
+
+  /* ── TIPS / ALERTS ── */
+  .tip {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .tip.important { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: #fde68a; }
+  .tip.info { background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); color: #bae6fd; }
+  .tip.success { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.25); color: #a7f3d0; }
+  .tip.danger { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+  /* ── BADGE PILLS ── */
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 700;
+    margin: 2px;
+  }
+  .badge-blue { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+  .badge-purple { background: rgba(124,58,237,0.15); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.3); }
+  .badge-green { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+  .badge-yellow { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+
+  /* ── LIST ── */
+  .styled-list { list-style: none; padding: 0; margin: 12px 0; }
+  .styled-list li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    border-bottom: 1px solid rgba(30,45,69,0.3);
+  }
+  .styled-list li:last-child { border-bottom: none; }
+  .styled-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 10px;
+    top: 8px;
+  }
+
+  /* ── PILLAR CARDS ── */
+  .pillar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+  .pillar-card {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .pillar-card:hover { transform: translateY(-2px); border-color: rgba(0,212,255,0.4); }
+  .pillar-icon { font-size: 28px; margin-bottom: 10px; }
+  .pillar-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+  .pillar-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+    padding: 14px 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .flow-step {
+    background: var(--surface2);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .flow-arrow { color: var(--text-muted); font-size: 16px; }
+
+  /* ── HTTP METHOD CHIPS ── */
+  .methods-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .method-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .method-verb {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .get { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .post { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .put { background: rgba(0,212,255,0.2); color: #7dd3fc; }
+  .delete { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .method-chip span:last-child { color: var(--text-dim); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 30px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 40px 20px 30px; }
+    .def-grid { grid-template-columns: 1fr; }
+    .pillar-grid { grid-template-columns: repeat(2, 1fr); }
+    nav a { padding: 12px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>M214 – Cloud Native</h1>
+</div>
+
+<!-- NAV -->
+<nav>
+  <ul>
+    <li><a href="#part1">☁️ Cloud Native</a></li>
+    <li><a href="#part2">⚡ APIs REST</a></li>
+    <li><a href="#part3">🔐 JWT Auth</a></li>
+    <li><a href="#part4">🔧 Microservices</a></li>
+    <li><a href="#part5">🐳 Docker</a></li>
+    <li><a href="#part6">🚀 Azure</a></li>
+    <li><a href="#part7">📋 Synthèse Commandes</a></li>
+    <li><a href="#part8">📝 Examens Corrigés</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 1 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part1">
+  <div class="part-header">
+    <span class="part-number">PARTIE 01</span>
+    <h2>Introduire le Cloud Native</h2>
+  </div>
+
+  <!-- Cloud Concept -->
+  <div class="section" id="s-cloud">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Définitions fondamentales du Cloud</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Cloud Computing</div>
+          <div class="def-desc">Accès à des ressources informatiques (serveurs, stockage, réseau, logiciels) via Internet, à la demande, selon un modèle de tarification à l'usage.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Public</div>
+          <div class="def-desc">Infrastructure n'appartenant pas à l'utilisateur final. Fournisseurs : <strong>AWS, Azure, Google Cloud, Alibaba Cloud, IBM Cloud</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Privé</div>
+          <div class="def-desc">Spécifique à un utilisateur ou groupe, exécuté derrière le pare-feu de l'organisation. Infrastructure dédiée avec accès entièrement isolé.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Hybride</div>
+          <div class="def-desc">Environnement unique créé à partir de plusieurs environnements (privé + public) connectés via LAN, WAN, VPN et/ou APIs.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Privé Géré</div>
+          <div class="def-desc">Créé et utilisé par les clients, mais déployé, configuré et géré par un fournisseur tiers.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Dédié</div>
+          <div class="def-desc">Cloud au sein d'un autre cloud — un cloud spécialisé déployé dans un cloud public.</div>
+        </div>
+      </div>
+
+      <div class="tip important"><span class="tip-icon">⚠️</span><div><strong>4 caractéristiques essentielles du Cloud :</strong> Service en libre-service à la demande · Service mesurable · Mutualisation des ressources · Élasticité rapide</div></div>
+    </div>
+  </div>
+
+  <!-- Services IaaS PaaS SaaS -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Services Cloud : IaaS / PaaS / SaaS</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="compare-table">
+        <tr>
+          <th>Modèle</th>
+          <th>Qui gère quoi ?</th>
+          <th>Responsabilité utilisateur</th>
+          <th>Exemples</th>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">IaaS</span> Infrastructure as a Service</td>
+          <td>Fournisseur : virtualisation, stockage, réseau, serveurs</td>
+          <td>OS, données, applications, middlewares, environnements d'exécution</td>
+          <td>AWS EC2, Google Compute Engine, Azure VM</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">PaaS</span> Platform as a Service</td>
+          <td>Fournisseur : infrastructure + OS + environnements d'exécution</td>
+          <td>Déploiement et configuration des applications</td>
+          <td>AWS Elastic Beanstalk, Google App Engine, Azure App Service</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">SaaS</span> Software as a Service</td>
+          <td>Fournisseur : application complète accessible via navigateur</td>
+          <td>Utilisation seulement (pas de contrôle de la plateforme)</td>
+          <td>Zoom, Google Apps, Microsoft Office 365</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cloud Native -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>L'Approche Cloud Native</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid" style="grid-template-columns: 1fr;">
+        <div class="def-card">
+          <div class="def-term">Cloud Native</div>
+          <div class="def-desc">Approche de développement logiciel dans laquelle les applications sont <strong>dès le début conçues pour une utilisation sur le Cloud</strong>. Les applications Cloud Native exploitent pleinement les atouts de l'architecture Cloud Computing.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 16px 0 10px; font-size: 13.5px;">Les <strong style="color:#fff">4 piliers interdépendants</strong> du Cloud Native :</p>
+      <div class="pillar-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon">🧩</div>
+          <div class="pillar-title">Microservices</div>
+          <div class="pillar-desc">Décomposition en petits services indépendants</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">📦</div>
+          <div class="pillar-title">Conteneurs</div>
+          <div class="pillar-desc">Technologie d'empaquetage et d'isolation</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🔄</div>
+          <div class="pillar-title">Livraison Continue (CD)</div>
+          <div class="pillar-desc">Pipelines automatisés DevOps</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">📝</div>
+          <div class="pillar-title">IaC</div>
+          <div class="pillar-desc">Infrastructure déclarée en code</div>
+        </div>
+      </div>
+
+      <div class="tip success"><span class="tip-icon">📊</span><div><strong>Exemples concrets :</strong> Netflix (600+ services, 100 déploiements/jour) · Uber (1000+ services, milliers/semaine) · WeChat (3000+ services, 1000/jour)</div></div>
+
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">DevOps</div>
+          <div class="def-desc">Pratique rassemblant les équipes Dev et Ops autour d'un objectif commun via l'automatisation des processus.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Microservices</div>
+          <div class="def-desc">Architecture qui décompose les applications en éléments indépendants. Les microservices communiquent via des <strong>API REST basées sur HTTP</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Conteneurs</div>
+          <div class="def-desc">Package logiciel regroupant le code + fichiers de configuration + bibliothèques + dépendances, permettant un déploiement transparent dans tous les environnements.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 2 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part2">
+  <div class="part-header" style="border-left-color: var(--accent2);">
+    <span class="part-number" style="color: #c4b5fd; background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3);">PARTIE 02</span>
+    <h2>APIs REST avec Node.js & Express.js</h2>
+  </div>
+
+  <!-- Concepts -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent2);"></div>
+      <h3>Concepts essentiels : API, REST, HTTP</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">API</div>
+          <div class="def-desc">Application Programming Interface — ensemble de définitions et protocoles facilitant la création et l'intégration de logiciels. Intermédiaire entre deux systèmes indépendants.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">API REST</div>
+          <div class="def-desc">Representational State Transfer — style architectural défini par Roy Fielding. Expose des ressources accessibles via des URLs, retournant des données en <strong>JSON, XML ou HTML</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">HTTP</div>
+          <div class="def-desc">Hypertext Transfer Protocol — protocole de communication client/serveur fonctionnant en mode <strong>requête-réponse</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Middleware Express</div>
+          <div class="def-desc">Fonction qui s'exécute lors de la requête au serveur, ayant accès aux paramètres requête/réponse. Se situe <strong>entre la requête et la réponse</strong>.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 18px 0 10px; font-size: 13.5px;"><strong style="color:#fff">Méthodes HTTP</strong> à maîtriser :</p>
+      <div class="methods-row">
+        <div class="method-chip"><span class="method-verb get">GET</span><span>Récupérer des données (mis en cache, dans l'historique)</span></div>
+        <div class="method-chip"><span class="method-verb post">POST</span><span>Envoyer des données à traiter (non mis en cache)</span></div>
+        <div class="method-chip"><span class="method-verb put">PUT</span><span>Mettre à jour la ressource spécifiée</span></div>
+        <div class="method-chip"><span class="method-verb delete">DELETE</span><span>Supprimer la ressource spécifiée</span></div>
+        <div class="method-chip"><span class="method-verb" style="background:rgba(100,116,139,0.2);color:#94a3b8;">HEAD</span><span>Comme GET mais sans le corps de la réponse</span></div>
+        <div class="method-chip"><span class="method-verb" style="background:rgba(100,116,139,0.2);color:#94a3b8;">OPTIONS</span><span>Retourne les méthodes HTTP supportées</span></div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 16px 0 8px; font-size: 13px;"><strong style="color:#fff">Codes HTTP importants :</strong></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 8px;">
+        <span class="badge badge-green">200 OK</span>
+        <span class="badge badge-green">201 Created</span>
+        <span class="badge badge-yellow">401 Unauthorized</span>
+        <span class="badge badge-yellow">404 Not Found</span>
+        <span style="background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 9px;border-radius:20px;font-weight:700;">500 Server Error</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node.js & Express -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent2);"></div>
+      <h3>Node.js & Express.js</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Node.js</div>
+          <div class="def-desc">Environnement d'exécution <strong>single-thread, open-source, multi-plateforme</strong>. Fonctionne avec le moteur JS V8 de Google. Architecture E/S <strong>non bloquante</strong> et pilotée par les événements.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Express.js</div>
+          <div class="def-desc">Framework Node.js pour développer la partie <strong>Backend</strong>. Permet de développer des API REST via des méthodes get, post, put, delete pour manipuler les données.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Module Node.js</div>
+          <div class="def-desc">Fichier JavaScript contenant des fonctions, objets ou variables à partager entre plusieurs fichiers. Permet de modulariser et réutiliser le code.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Babel</div>
+          <div class="def-desc">Transcompilateur qui convertit plusieurs types de code en JavaScript. Gère TypeScript et convertit les directives <code style="color:var(--accent);font-family:monospace">import</code> en <code style="color:var(--accent);font-family:monospace">require</code>.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 16px 0 10px; font-size: 13.5px;"><strong style="color:#fff">Étapes de création d'un projet Express :</strong></p>
+      <div class="flow">
+        <div class="flow-step">1. Créer dossier projet</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">2. npm init</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">3. Créer index.js</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">4. npm install express</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">5. Configurer le port</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Module export (CommonJS)</div>
+        <pre>// sum.js
+module.exports = sum;
+
+// Import
+const sum = require('./sum');
+
+// ES6 (nécessite Babel ou type:module)
+import express from 'express';</pre>
+      </div>
+
+      <table class="cmd-table" style="margin-top:16px;">
+        <tr><th>Commande npm</th><th>Description</th></tr>
+        <tr><td>npm init</td><td>Crée un fichier package.json interactif</td></tr>
+        <tr><td>npm init -y</td><td>Crée un package.json avec valeurs par défaut</td></tr>
+        <tr><td>npm install</td><td>Installe toutes les dépendances du projet</td></tr>
+        <tr><td>npm install express</td><td>Installe le framework Express</td></tr>
+        <tr><td>npm install mongoose</td><td>Installe l'ODM Mongoose pour MongoDB</td></tr>
+        <tr><td>npm install jsonwebtoken</td><td>Installe la librairie JWT</td></tr>
+        <tr><td>npm install bcryptjs</td><td>Installe la librairie de chiffrement bcrypt</td></tr>
+        <tr><td>npm install nodemon</td><td>Redémarrage automatique du serveur</td></tr>
+        <tr><td>npm i axios</td><td>Installe le client HTTP Axios</td></tr>
+        <tr><td>npm i amqplib</td><td>Installe le client AMQP pour RabbitMQ</td></tr>
+        <tr><td>node index.js</td><td>Lance le serveur Express</td></tr>
+        <tr><td>npm start / npm run dev</td><td>Démarre selon les scripts de package.json</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- CRUD Routes -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent2);"></div>
+      <h3>Routes CRUD REST & MongoDB</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="cmd-table">
+        <tr><th>Route</th><th>Description</th></tr>
+        <tr><td>GET /equipes</td><td>Récupérer la liste de toutes les équipes</td></tr>
+        <tr><td>GET /equipes/:id</td><td>Récupérer une équipe par son identifiant</td></tr>
+        <tr><td>POST /equipes</td><td>Créer une nouvelle équipe</td></tr>
+        <tr><td>PUT /equipes/:id</td><td>Modifier une équipe existante</td></tr>
+        <tr><td>DELETE /equipes/:id</td><td>Supprimer une équipe</td></tr>
+      </table>
+
+      <div class="def-grid" style="margin-top:16px;">
+        <div class="def-card">
+          <div class="def-term">MongoDB</div>
+          <div class="def-desc">Base de données <strong>NoSQL orientée document</strong>. Données stockées sous forme de collections et de documents (paires clé-valeur). Alternative aux bases relationnelles SQL.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Postman</div>
+          <div class="def-desc">Plateforme API pour créer et tester des API. Permet de formuler et tester des requêtes <strong>sans écrire de code</strong> (Verbe HTTP + URI + Headers + Body).</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Connexion MongoDB avec Mongoose</div>
+        <pre>const mongoose = require('mongoose');
+mongoose.set('strictQuery', true);
+mongoose.connect('mongodb://localhost/bdmonapi', {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+}, () => { console.log('DB Connected'); });</pre>
+      </div>
+
+      <table class="cmd-table" style="margin-top:10px;">
+        <tr><th>Commande MongoDB</th><th>Description</th></tr>
+        <tr><td>mongosh</td><td>Ouvrir le shell MongoDB</td></tr>
+        <tr><td>show databases</td><td>Afficher toutes les bases de données</td></tr>
+        <tr><td>use &lt;dbName&gt;</td><td>Sélectionner/créer une base de données</td></tr>
+        <tr><td>show collections</td><td>Afficher les collections de la base courante</td></tr>
+        <tr><td>db.collection.find()</td><td>Afficher tous les documents d'une collection</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 3 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part3">
+  <div class="part-header" style="border-left-color: var(--accent3);">
+    <span class="part-number" style="color: #6ee7b7; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3);">PARTIE 03</span>
+    <h2>Authentification avec JWT</h2>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent3);"></div>
+      <h3>JWT, bcrypt et Cookies</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">JWT – JSON Web Token</div>
+          <div class="def-desc">Standard ouvert pour sécuriser les échanges d'informations entre parties. Composé de 3 parties séparées par des points : <strong>Header.Payload.Signature</strong>. Utilisé pour <strong>l'authentification sans état (stateless)</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">bcrypt</div>
+          <div class="def-desc">Librairie de <strong>hachage de mots de passe</strong>. Utilise un salt pour protéger contre les attaques par table arc-en-ciel. <code style="color:var(--accent);font-family:monospace">npm install bcryptjs</code></div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">cookie-parser</div>
+          <div class="def-desc">Middleware Express pour parser les cookies. Permet de stocker le token JWT dans un cookie HTTP côté client.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">dotenv</div>
+          <div class="def-desc">Module pour charger les variables d'environnement depuis un fichier <code style="color:var(--accent);font-family:monospace">.env</code>. Utilisé pour stocker la <strong>SECRET_KEY</strong> de JWT.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 18px 0 10px; font-size: 13.5px;"><strong style="color:#fff">Flux d'authentification JWT :</strong></p>
+      <div class="flow">
+        <div class="flow-step">User envoie login/password</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">Vérifier avec bcrypt</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">Générer JWT</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">Stocker dans cookie</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">Middleware isAuthenticated vérifie</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Middleware isAuthenticated</div>
+        <pre>const isAuthenticated = async (req, res, next) => {
+    try {
+        const { token } = req.cookies;
+        if (!token) return next('Please login to access the data');
+        const verify = await jwt.verify(token, process.env.SECRET_KEY);
+        req.user = await userModel.findById(verify.id);
+        next();
+    } catch (error) { return next(error); }
+};
+module.exports = isAuthenticated;</pre>
+      </div>
+
+      <table class="cmd-table">
+        <tr><th>Package</th><th>Rôle</th></tr>
+        <tr><td>npm install jsonwebtoken</td><td>Générer et vérifier les tokens JWT</td></tr>
+        <tr><td>npm install bcryptjs</td><td>Hasher les mots de passe</td></tr>
+        <tr><td>npm install cookie-parser</td><td>Parser les cookies de la requête</td></tr>
+        <tr><td>npm install dotenv</td><td>Charger les variables d'environnement (.env)</td></tr>
+      </table>
+
+      <div class="tip important"><span class="tip-icon">🔑</span><div>La <strong>SECRET_KEY</strong> doit toujours être stockée dans le fichier <code>.env</code> et ne jamais être exposée dans le code source. Le token JWT expire après un délai défini (ex: <code>expiresIn: '1d'</code>).</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 4 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part4">
+  <div class="part-header" style="border-left-color: var(--accent4);">
+    <span class="part-number" style="color: #fcd34d; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3);">PARTIE 04</span>
+    <h2>Architectures Microservices</h2>
+  </div>
+
+  <!-- Mono vs Micro -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent4);"></div>
+      <h3>Monolithique vs Microservices</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="compare-table">
+        <tr>
+          <th>Critère</th>
+          <th>🧱 Architecture Monolithique</th>
+          <th>🔧 Architecture Microservices</th>
+        </tr>
+        <tr>
+          <td>Structure</td>
+          <td>Application en un seul bloc (war, jar, EAR, dll), même technologie, déployée dans un seul serveur d'application</td>
+          <td>Ensemble de petites unités indépendantes, chacune avec sa propre logique, BDD et serveur</td>
+        </tr>
+        <tr>
+          <td>Déploiement</td>
+          <td>Tout changement nécessite le redéploiement de toute l'application</td>
+          <td>Services mis à jour, étendus et déployés indépendamment</td>
+        </tr>
+        <tr>
+          <td>Scalabilité</td>
+          <td>Impossible de mettre à l'échelle uniquement une fonctionnalité</td>
+          <td>Mise à l'échelle par service (ex: Black Friday → multiplier les instances Commande)</td>
+        </tr>
+        <tr>
+          <td>Technologie</td>
+          <td>Une seule stack technologique</td>
+          <td>Agilité technologique : chaque service peut utiliser sa propre stack</td>
+        </tr>
+      </table>
+
+      <p style="color: var(--text-dim); font-size: 13.5px; margin: 16px 0 8px;"><strong style="color: var(--accent5);">❌ Inconvénients des microservices :</strong></p>
+      <ul class="styled-list">
+        <li>Complexité de la communication entre services (latence des appels distants)</li>
+        <li>Plus de ressources : plusieurs bases de données et gestion de transactions</li>
+        <li>Tests globaux difficiles</li>
+        <li>Débogage plus complexe (chaque service a ses propres journaux)</li>
+        <li>Ne s'applique pas à tous les systèmes — si déploiement rare, préférer le monolithique</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Communication -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent4);"></div>
+      <h3>Communication entre Microservices</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Appel Synchrone Point à Point</div>
+          <div class="def-desc">Un service appelle un autre et <strong>attend une réponse</strong> avant de continuer. Utilisé quand la réponse immédiate est nécessaire. (ex: Axios HTTP)</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Appel Asynchrone (Fire & Forget)</div>
+          <div class="def-desc">Un service envoie un message et <strong>continue sans attendre</strong>. Implémenté via protocole <strong>AMQP</strong> (ex: RabbitMQ).</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Diffusion d'Événements</div>
+          <div class="def-desc">Un service envoie une notification <strong>sans savoir qui écoute</strong>, sans attendre de réponse. Pour notifier tout le système d'un événement.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">API Gateway</div>
+          <div class="def-desc">Couche intermédiaire entre microservices et clients. <strong>Point d'entrée unique</strong>, expose les endpoints requis et équilibre la charge.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Microservices avec Node.js -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent4);"></div>
+      <h3>Projet Microservices e-commerce avec Node.js</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Structure du projet</div>
+        <pre>expMicroservice/
+├── produit-service/   ← port 4000
+├── commande-service/  ← port 4001
+└── auth-service/      ← port 4002</pre>
+      </div>
+
+      <table class="cmd-table" style="margin-top: 14px;">
+        <tr><th>Service</th><th>Endpoint</th><th>Description</th></tr>
+        <tr><td>produit-service :4000</td><td>GET /produit/acheter</td><td>Cherche les produits par IDs et retourne leurs objets</td></tr>
+        <tr><td>produit-service :4000</td><td>POST /produit/ajouter</td><td>Ajoute un nouveau produit à la BDD</td></tr>
+        <tr><td>commande-service :4001</td><td>POST /commande/ajouter</td><td>Crée une commande (appelle produit-service via Axios)</td></tr>
+        <tr><td>auth-service :4002</td><td>POST /auth/register</td><td>Crée un utilisateur (password hashé avec bcrypt)</td></tr>
+        <tr><td>auth-service :4002</td><td>POST /auth/login</td><td>Vérifie les credentials et retourne un token JWT</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- RabbitMQ -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent4);"></div>
+      <h3>RabbitMQ – Message Broker</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">RabbitMQ</div>
+          <div class="def-desc">Message broker basé sur le protocole <strong>AMQP</strong>. Transporte et route les messages depuis les <strong>publishers</strong> vers les <strong>consumers</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">AMQP</div>
+          <div class="def-desc">Advanced Message Queuing Protocol. Avantage : <strong>n'impose pas le même langage de programmation</strong> à l'émetteur et au destinataire.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Producteur (Publisher)</div>
+          <div class="def-desc">Se connecte à RabbitMQ et <strong>envoie</strong> un ou plusieurs messages dans une file d'attente.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Consommateur (Consumer)</div>
+          <div class="def-desc">Se connecte à RabbitMQ et <strong>consomme</strong> les messages depuis une file d'attente.</div>
+        </div>
+      </div>
+
+      <div class="code-block" style="margin-top:16px;">
+        <div class="code-label">// Producteur RabbitMQ</div>
+        <pre>const amqp = require('amqplib');
+async function connect() {
+    const connection = await amqp.connect('amqp://localhost:5672');
+    const channel = await connection.createChannel();
+    const queue = 'file_attente1';
+    await channel.assertQueue(queue);
+    await channel.sendToQueue(queue, Buffer.from('Bonjour le monde'));
+}
+connect();</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Consommateur RabbitMQ</div>
+        <pre>async function connect() {
+    const connection = await amqp.connect('amqp://localhost:5672');
+    const channel = await connection.createChannel();
+    const queue = 'file_attente1';
+    await channel.assertQueue(queue);
+    await channel.consume(queue, (msg) => {
+        console.log('[x] Received:', msg.content.toString());
+        channel.ack(msg); // ← Confirmer la réception
+    });
+}
+connect();</pre>
+      </div>
+
+      <table class="cmd-table">
+        <tr><th>Commande / URL</th><th>Description</th></tr>
+        <tr><td>npm i amqplib</td><td>Installer le client AMQP pour Node.js</td></tr>
+        <tr><td>rabbitmq-plugins enable rabbitmq_management</td><td>Activer l'interface web de gestion</td></tr>
+        <tr><td>http://localhost:15672</td><td>Interface web (login: guest / guest)</td></tr>
+        <tr><td>amqp://localhost:5672</td><td>Port de connexion RabbitMQ depuis Node.js</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 5 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part5">
+  <div class="part-header" style="border-left-color: #06b6d4;">
+    <span class="part-number" style="color: #67e8f9; background: rgba(6,182,212,0.1); border-color: rgba(6,182,212,0.3);">PARTIE 05</span>
+    <h2>Docker & Conteneurisation</h2>
+  </div>
+
+  <!-- Terminologie -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #06b6d4;"></div>
+      <h3>Terminologie Docker</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Docker</div>
+          <div class="def-desc">Plateforme de conteneurs open source lancée en 2013. Crée facilement des conteneurs et applications basées sur des conteneurs. Supporte <strong>Linux, Windows et Mac</strong>.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Conteneurisation</div>
+          <div class="def-desc">Virtualisation qui rassemble le code + bibliothèques + frameworks + dépendances dans un <strong>conteneur isolé</strong>, permettant une exécution cohérente dans tous les environnements.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Image Docker</div>
+          <div class="def-desc">Modèle en <strong>lecture seule</strong> pour créer des conteneurs. Composée de couches successives contenant toutes les installations, dépendances et code d'application.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Conteneur Docker</div>
+          <div class="def-desc"><strong>Instance d'une image</strong>. Espace dans lequel une application tourne avec son propre environnement d'exécution et ses propres répertoires.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Docker Daemon (dockerd)</div>
+          <div class="def-desc">Serveur Docker qui écoute les requêtes de l'API et gère les objets Docker (images, conteneurs, réseaux, volumes).</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Docker Hub</div>
+          <div class="def-desc">Registre public gratuit (hub.docker.com). ~100 000 images. Docker recherche les images ici par défaut.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Registre Docker</div>
+          <div class="def-desc">Système pour héberger, pousser et extraire des images. Exemples : Docker Hub, Amazon ECR, Google Container Registry.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">VM vs Conteneur</div>
+          <div class="def-desc">VM = OS complet inclus (lourd, lent). Conteneur = partage le noyau OS (léger, démarre vite, moins de ressources).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commandes Docker -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #06b6d4;"></div>
+      <h3>Commandes Docker – Images & Conteneurs</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color: var(--accent); font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 8px;">IMAGES</p>
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>docker image ls</td><td>Lister toutes les images locales</td></tr>
+        <tr><td>docker images</td><td>Alias de docker image ls</td></tr>
+        <tr><td>docker pull &lt;image&gt;</td><td>Télécharger une image depuis un registre</td></tr>
+        <tr><td>docker push &lt;image&gt;</td><td>Envoyer une image dans un registre</td></tr>
+        <tr><td>docker rmi &lt;image&gt;</td><td>Supprimer une image locale</td></tr>
+        <tr><td>docker build -t &lt;nom&gt; .</td><td>Construire une image depuis le Dockerfile (dossier courant)</td></tr>
+        <tr><td>docker login</td><td>Se connecter à Docker Hub</td></tr>
+      </table>
+
+      <p style="color: var(--accent); font-size: 12px; font-family: 'JetBrains Mono',monospace; margin: 16px 0 8px;">CONTENEURS</p>
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>docker run --name &lt;nom&gt; &lt;img&gt;</td><td>Créer et démarrer un conteneur avec un nom</td></tr>
+        <tr><td>docker run -p 3000:3000 &lt;img&gt;</td><td>Mapper les ports hôte:conteneur</td></tr>
+        <tr><td>docker run -d &lt;img&gt;</td><td>Démarrer en mode détaché (arrière-plan)</td></tr>
+        <tr><td>docker run -e VAR=val &lt;img&gt;</td><td>Passer une variable d'environnement</td></tr>
+        <tr><td>docker ps</td><td>Lister les conteneurs actifs</td></tr>
+        <tr><td>docker ps -a</td><td>Lister TOUS les conteneurs (actifs et arrêtés)</td></tr>
+        <tr><td>docker stop &lt;id&gt;</td><td>Arrêter un conteneur</td></tr>
+        <tr><td>docker start &lt;id&gt;</td><td>Démarrer un conteneur arrêté</td></tr>
+        <tr><td>docker restart &lt;id&gt;</td><td>Redémarrer un conteneur</td></tr>
+        <tr><td>docker rm &lt;id&gt;</td><td>Supprimer un conteneur</td></tr>
+        <tr><td>docker logs &lt;id&gt;</td><td>Afficher les logs d'un conteneur</td></tr>
+        <tr><td>docker version</td><td>Afficher la version Docker</td></tr>
+      </table>
+
+      <div class="tip info"><span class="tip-icon">💡</span><div><strong>Exemple MySQL :</strong> <code style="font-family:monospace;color:#fbbf24">docker run --name some-mysql -e MYSQL_ROOT_PASSWORD=123 -p 3306:3309 -d mysql:latest</code></div></div>
+    </div>
+  </div>
+
+  <!-- Dockerfile -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #06b6d4;"></div>
+      <h3>Dockerfile – Instructions essentielles</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-card" style="margin-bottom:14px;">
+        <div class="def-term">Dockerfile</div>
+        <div class="def-desc">Fichier listant les instructions à exécuter pour <strong>construire (build) une image Docker</strong>. Lu de haut en bas lors du processus de construction.</div>
+      </div>
+
+      <table class="cmd-table">
+        <tr><th>Instruction</th><th>Description</th></tr>
+        <tr><td>FROM &lt;image&gt;</td><td>Spécifier l'image de base (ex: FROM node:16)</td></tr>
+        <tr><td>WORKDIR /app</td><td>Définir le répertoire de travail dans le conteneur</td></tr>
+        <tr><td>COPY &lt;src&gt; &lt;dest&gt;</td><td>Copier des fichiers depuis la machine locale vers le conteneur</td></tr>
+        <tr><td>ADD &lt;src&gt; &lt;dest&gt;</td><td>Similaire à COPY, avec support des URLs et archives tar</td></tr>
+        <tr><td>RUN &lt;cmd&gt;</td><td>Exécuter une commande lors du BUILD (ex: RUN npm install)</td></tr>
+        <tr><td>ENV VAR=valeur</td><td>Définir une variable d'environnement</td></tr>
+        <tr><td>EXPOSE &lt;port&gt;</td><td>Documenter le port exposé par le conteneur</td></tr>
+        <tr><td>CMD ["node", "index.js"]</td><td>Commande exécutée au démarrage du conteneur</td></tr>
+        <tr><td>ENTRYPOINT ["cmd"]</td><td>Point d'entrée toujours exécuté au démarrage</td></tr>
+        <tr><td>.dockerignore</td><td>Exclure des fichiers de l'image (ex: node_modules) — analogue au .gitignore</td></tr>
+      </table>
+
+      <div class="code-block" style="margin-top:16px;">
+        <div class="code-label">// Dockerfile – Application Node.js</div>
+        <pre>FROM node:16
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "index.js"]</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Construire et lancer</div>
+        <pre>docker build -t &lt;image-name&gt; .
+docker run -p 3000:3000 &lt;image-name&gt;</pre>
+      </div>
+
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>Pour Azure, utiliser <strong>node:14-alpine</strong> dans les Dockerfiles (meilleure compatibilité que node:latest).</div></div>
+    </div>
+  </div>
+
+  <!-- Docker Compose -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #06b6d4;"></div>
+      <h3>Docker Compose</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-card" style="margin-bottom:14px;">
+        <div class="def-term">Docker Compose</div>
+        <div class="def-desc">Outil pour définir et exécuter des applications Docker <strong>multi-conteneurs</strong>. Fonctionne depuis un fichier <code style="color:var(--accent);font-family:monospace">docker-compose.yml</code> définissant tous les services.</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">// Structure docker-compose.yml</div>
+        <pre>version: '3.9'
+services:
+  service1:
+    build: ./service1
+    container_name: service1
+    ports:
+      - "5000:4000"
+    volumes:
+      - /app/node_modules
+    depends_on:
+      - db</pre>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 12px 0 8px; font-size: 13.5px;"><strong style="color:#fff">Options clés des services :</strong></p>
+      <ul class="styled-list">
+        <li><code style="color:var(--accent);font-family:monospace">container_name</code> — nommer le conteneur</li>
+        <li><code style="color:var(--accent);font-family:monospace">environment</code> — variables d'environnement</li>
+        <li><code style="color:var(--accent);font-family:monospace">image</code> — nom de l'image Docker à utiliser</li>
+        <li><code style="color:var(--accent);font-family:monospace">build</code> — chemin vers le Dockerfile</li>
+        <li><code style="color:var(--accent);font-family:monospace">ports</code> — mappage hôte:conteneur</li>
+        <li><code style="color:var(--accent);font-family:monospace">volumes</code> — répertoires persistants (non supprimés avec le conteneur)</li>
+        <li><code style="color:var(--accent);font-family:monospace">depends_on</code> — liste des conteneurs dont ce service dépend</li>
+        <li><code style="color:var(--accent);font-family:monospace">links</code> — lier des conteneurs sur un réseau</li>
+      </ul>
+
+      <div class="tip danger"><span class="tip-icon">🔴</span><div><strong>Important !</strong> Dans docker-compose, remplacer <code style="font-family:monospace">localhost:port</code> par <code style="font-family:monospace">nom_du_service:port</code>.<br>Ex: <code style="color:#fbbf24;font-family:monospace">"mongodb://localhost/produit"</code> → <code style="color:#a3e635;font-family:monospace">"mongodb://db:27017/produit"</code></div></div>
+
+      <table class="cmd-table" style="margin-top:14px;">
+        <tr><th>Commande Docker Compose</th><th>Description</th></tr>
+        <tr><td>docker-compose build</td><td>Construire les images des services</td></tr>
+        <tr><td>docker-compose up</td><td>Démarrer tous les services (build si nécessaire)</td></tr>
+        <tr><td>docker-compose up -d</td><td>Démarrer en mode détaché (arrière-plan)</td></tr>
+        <tr><td>docker-compose up --build</td><td>Reconstruire les images avant de démarrer</td></tr>
+        <tr><td>docker-compose down</td><td>Arrêter et supprimer les conteneurs/réseaux</td></tr>
+        <tr><td>docker-compose stop</td><td>Arrêter les conteneurs sans les supprimer</td></tr>
+        <tr><td>docker-compose ps</td><td>Lister les conteneurs du compose</td></tr>
+        <tr><td>docker-compose rm</td><td>Supprimer les conteneurs stoppés</td></tr>
+        <tr><td>docker-compose config</td><td>Valider la syntaxe du docker-compose.yml</td></tr>
+        <tr><td>docker-compose logs</td><td>Voir les logs de tous les services</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 6 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part6">
+  <div class="part-header" style="border-left-color: var(--accent5);">
+    <span class="part-number" style="color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3);">PARTIE 06</span>
+    <h2>Déploiement sur Azure Cloud</h2>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: var(--accent5);"></div>
+      <h3>Azure Cloud & Azure App Service</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Microsoft Azure</div>
+          <div class="def-desc">Plateforme cloud de Microsoft offrant des services IaaS, PaaS et SaaS. Propose des régions, zones de disponibilité, groupes de ressources et Azure Resource Manager.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Azure App Service</div>
+          <div class="def-desc">Service Azure pour créer rapidement des applications web et mobiles. Déploie sur une infrastructure cloud <strong>évolutive et fiable</strong>.</div>
+        </div>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 14px 0 10px; font-size: 13.5px;"><strong style="color:#fff">Services Azure :</strong></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 16px;">
+        <span class="badge badge-blue">Azure VM (IaaS)</span>
+        <span class="badge badge-purple">Azure App Service (PaaS)</span>
+        <span class="badge badge-green">Azure SQL Database (PaaS)</span>
+        <span class="badge badge-yellow">Azure Cosmos DB (PaaS)</span>
+        <span class="badge badge-blue">Azure Functions (PaaS)</span>
+        <span class="badge badge-green">Office 365 (SaaS)</span>
+      </div>
+
+      <p style="color: var(--text-dim); margin: 14px 0 10px; font-size: 13.5px;"><strong style="color:#fff">Étapes de déploiement sur Azure App Service :</strong></p>
+      <div class="flow">
+        <div class="flow-step">1. Créer images Docker localement</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">2. Push images sur Docker Hub</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">3. Créer Web App Azure</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">4. Configurer pull depuis Docker Hub</div>
+      </div>
+
+      <table class="cmd-table" style="margin-top:16px;">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>docker login</td><td>Se connecter à Docker Hub</td></tr>
+        <tr><td>docker-compose up</td><td>Construire et démarrer les conteneurs localement</td></tr>
+        <tr><td>docker images</td><td>Vérifier les images créées</td></tr>
+        <tr><td>docker push user/repo:tag</td><td>Envoyer une image vers Docker Hub</td></tr>
+        <tr><td>docker push user/app:produits.v1</td><td>Pousser le service produits</td></tr>
+        <tr><td>docker push user/app:commande.v1</td><td>Pousser le service commande</td></tr>
+        <tr><td>docker push user/app:auth.v1</td><td>Pousser le service authentification</td></tr>
+      </table>
+
+      <div class="code-block" style="margin-top:14px;">
+        <div class="code-label">// Format de nommage pour Docker Hub</div>
+        <pre>nom_utilisateur/nom_repository:tag
+# Exemple:
+ofpptdigital/ecommerce-app:produits.v1</pre>
+      </div>
+
+      <div class="tip info"><span class="tip-icon">ℹ️</span><div><strong>Configuration Azure App Service multi-conteneurs :</strong> Options = Docker Compose · Source = Docker Hub · Type d'accès = Public · Activer Déploiement Continu · Paramètre <code>WEBSITES_ENABLE_APP_SERVICE_STORAGE = true</code></div></div>
+
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>Pour Azure, remplacer les chemins locaux <code>.</code> par <code>${WEBAPP_STORAGE_HOME}</code> dans docker-compose.yml :<br><code style="color:#fbbf24;font-family:monospace">build: ${WEBAPP_STORAGE_HOME}/produit-service</code></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PARTIE 7 : SYNTHÈSE COMMANDES -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="part7">
+  <div class="part-header" style="border-left-color: #a78bfa;">
+    <span class="part-number" style="color: #a78bfa; background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.3);">SYNTHÈSE</span>
+    <h2>Toutes les Commandes</h2>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #a78bfa;"></div>
+      <h3>Node.js / NPM</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>node -v</td><td>Vérifier la version Node.js</td></tr>
+        <tr><td>npm -v</td><td>Vérifier la version NPM</td></tr>
+        <tr><td>npm init</td><td>Créer un package.json interactif</td></tr>
+        <tr><td>npm init -y</td><td>Créer un package.json avec valeurs par défaut</td></tr>
+        <tr><td>npm install</td><td>Installer toutes les dépendances</td></tr>
+        <tr><td>npm install express</td><td>Installer Express</td></tr>
+        <tr><td>npm install mongodb</td><td>Installer le driver MongoDB</td></tr>
+        <tr><td>npm install mongoose</td><td>Installer Mongoose (ODM)</td></tr>
+        <tr><td>npm install jsonwebtoken</td><td>Installer JWT</td></tr>
+        <tr><td>npm install bcryptjs</td><td>Installer bcrypt</td></tr>
+        <tr><td>npm install nodemon</td><td>Installer nodemon</td></tr>
+        <tr><td>npm i axios</td><td>Installer Axios (HTTP client)</td></tr>
+        <tr><td>npm i amqplib</td><td>Installer AMQP client (RabbitMQ)</td></tr>
+        <tr><td>node index.js</td><td>Lancer le serveur directement</td></tr>
+        <tr><td>npm start / npm run dev</td><td>Démarrer le projet</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #a78bfa;"></div>
+      <h3>Docker Images & Conteneurs</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>docker version</td><td>Afficher la version Docker</td></tr>
+        <tr><td>docker images</td><td>Lister les images locales</td></tr>
+        <tr><td>docker pull &lt;image&gt;[:tag]</td><td>Télécharger une image (version spécifique optionnelle)</td></tr>
+        <tr><td>docker push &lt;image&gt;:tag</td><td>Envoyer une image vers un registre</td></tr>
+        <tr><td>docker rmi &lt;image&gt;</td><td>Supprimer une image locale</td></tr>
+        <tr><td>docker build -t &lt;nom&gt; .</td><td>Construire une image depuis le Dockerfile</td></tr>
+        <tr><td>docker login</td><td>Se connecter à Docker Hub</td></tr>
+        <tr><td>docker run &lt;image&gt;</td><td>Créer et démarrer un conteneur</td></tr>
+        <tr><td>docker run --name &lt;nom&gt; &lt;img&gt;</td><td>Créer un conteneur avec un nom</td></tr>
+        <tr><td>docker run -p hôte:conteneur &lt;img&gt;</td><td>Mapper un port</td></tr>
+        <tr><td>docker run -d &lt;image&gt;</td><td>Démarrer en arrière-plan</td></tr>
+        <tr><td>docker run -e VAR=val &lt;img&gt;</td><td>Passer une variable d'environnement</td></tr>
+        <tr><td>docker ps</td><td>Lister les conteneurs actifs</td></tr>
+        <tr><td>docker ps -a</td><td>Lister tous les conteneurs</td></tr>
+        <tr><td>docker stop / start / restart &lt;id&gt;</td><td>Arrêter / démarrer / redémarrer</td></tr>
+        <tr><td>docker rm &lt;id&gt;</td><td>Supprimer un conteneur arrêté</td></tr>
+        <tr><td>docker logs &lt;id&gt;</td><td>Voir les logs d'un conteneur</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #a78bfa;"></div>
+      <h3>Docker Compose</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>docker-compose build</td><td>Construire les images des services</td></tr>
+        <tr><td>docker-compose up</td><td>Démarrer tous les services</td></tr>
+        <tr><td>docker-compose up -d</td><td>Démarrer en mode détaché</td></tr>
+        <tr><td>docker-compose up --build</td><td>Reconstruire les images puis démarrer</td></tr>
+        <tr><td>docker-compose down</td><td>Arrêter et supprimer conteneurs/réseaux</td></tr>
+        <tr><td>docker-compose stop</td><td>Arrêter sans supprimer</td></tr>
+        <tr><td>docker-compose start</td><td>Démarrer des conteneurs arrêtés</td></tr>
+        <tr><td>docker-compose ps</td><td>Lister les conteneurs du compose</td></tr>
+        <tr><td>docker-compose rm</td><td>Supprimer les conteneurs stoppés</td></tr>
+        <tr><td>docker-compose config</td><td>Valider le docker-compose.yml</td></tr>
+        <tr><td>docker-compose logs</td><td>Voir les logs de tous les services</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #a78bfa;"></div>
+      <h3>MongoDB / Mongoose & RabbitMQ</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="cmd-table">
+        <tr><th>Commande</th><th>Description</th></tr>
+        <tr><td>mongosh</td><td>Ouvrir le shell MongoDB</td></tr>
+        <tr><td>show databases</td><td>Afficher toutes les bases</td></tr>
+        <tr><td>use &lt;db&gt;</td><td>Sélectionner ou créer une base</td></tr>
+        <tr><td>show collections</td><td>Afficher les collections</td></tr>
+        <tr><td>db.collection.find()</td><td>Afficher tous les documents</td></tr>
+        <tr><td>mongoose.connect(url)</td><td>Connexion MongoDB avec Mongoose</td></tr>
+        <tr><td>mongoose.Schema({...})</td><td>Définir un schéma de données</td></tr>
+        <tr><td>mongoose.model('nom', schema)</td><td>Créer un modèle depuis un schéma</td></tr>
+        <tr><td>npm i amqplib</td><td>Installer le client AMQP</td></tr>
+        <tr><td>rabbitmq-plugins enable rabbitmq_management</td><td>Activer l'interface web RabbitMQ</td></tr>
+        <tr><td>http://localhost:15672</td><td>Interface web RabbitMQ (guest/guest)</td></tr>
+        <tr><td>channel.assertQueue(queue)</td><td>Déclarer une file d'attente</td></tr>
+        <tr><td>channel.sendToQueue(q, Buffer.from(msg))</td><td>Envoyer un message</td></tr>
+        <tr><td>channel.consume(q, callback)</td><td>Consommer les messages d'une file</td></tr>
+        <tr><td>channel.ack(msg)</td><td>Confirmer la réception d'un message</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cheat Sheet visuelle -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background: #a78bfa;"></div>
+      <h3>🗺️ Cheat Sheet — Tout le module en un coup d'œil</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(0,212,255,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: var(--accent); font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">☁️ CLOUD MODELS</p>
+          <ul class="styled-list">
+            <li>IaaS → vous gérez l'OS & apps</li>
+            <li>PaaS → vous gérez uniquement les apps</li>
+            <li>SaaS → vous utilisez uniquement</li>
+            <li>Public / Privé / Hybride</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(124,58,237,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #c4b5fd; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">🧩 CLOUD NATIVE</p>
+          <ul class="styled-list">
+            <li>Microservices → petits services indépendants</li>
+            <li>Conteneurs → empaquetage isolé</li>
+            <li>CD → pipelines automatisés</li>
+            <li>IaC → infrastructure en code</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #6ee7b7; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">⚡ API REST</p>
+          <ul class="styled-list">
+            <li>GET → récupérer (cacheable)</li>
+            <li>POST → créer (non cacheable)</li>
+            <li>PUT → mettre à jour</li>
+            <li>DELETE → supprimer</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(245,158,11,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #fcd34d; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">🔐 JWT AUTH</p>
+          <ul class="styled-list">
+            <li>Header.Payload.Signature</li>
+            <li>bcrypt → hasher les mots de passe</li>
+            <li>SECRET_KEY dans .env</li>
+            <li>Middleware isAuthenticated</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(6,182,212,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #67e8f9; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">🐳 DOCKER</p>
+          <ul class="styled-list">
+            <li>Image → modèle lecture seule</li>
+            <li>Conteneur → instance d'une image</li>
+            <li>Dockerfile → instructions de build</li>
+            <li>Compose → multi-conteneurs</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #fca5a5; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">🔧 MICROSERVICES</p>
+          <ul class="styled-list">
+            <li>RabbitMQ → message broker AMQP</li>
+            <li>Axios → appels HTTP entre services</li>
+            <li>API Gateway → point d'entrée unique</li>
+            <li>localhost → nom_service dans compose</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--code-bg); border: 1px solid rgba(167,139,250,0.2); border-radius: 10px; padding: 16px;">
+          <p style="color: #a78bfa; font-size: 12px; font-family: 'JetBrains Mono',monospace; margin-bottom: 10px; font-weight:700;">🚀 AZURE DEPLOY</p>
+          <ul class="styled-list">
+            <li>Build image → docker build</li>
+            <li>Push Docker Hub → docker push</li>
+            <li>Azure App Service → créer Web App</li>
+            <li>Nommage: user/repo:tag</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- EXAMENS CORRIGÉS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="container" id="part8">
+  <div class="part-header" style="border-left-color: #f472b6;">
+    <span class="part-number" style="color: #f9a8d4; background: rgba(244,114,182,0.1); border-color: rgba(244,114,182,0.3);">EXAMENS</span>
+    <h2>📝 Examens Corrigés – 3 Exemples</h2>
+  </div>
+ 
+  <!-- ══ EXEMPLE 1 ══ -->
+  <div class="part-header" style="border-left-color: #00d4ff; margin-top: 10px;">
+    <span class="part-number">EXEMPLE 1</span>
+    <h2>Cloud Native – Concepts & Node.js Modules</h2>
+  </div>
+ 
+  <!-- EX1 Ex1 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Exercice 1 – Questions théoriques (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;">Q1 — Cloud Privé Interne vs Cloud Privé Hébergé</p>
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Cloud Privé Interne</div>
+          <div class="def-desc">L'infrastructure est hébergée <strong>dans les locaux de l'entreprise</strong> (on-premise). L'entreprise possède et gère elle-même les serveurs, le réseau et la virtualisation. Contrôle total mais coût élevé.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Cloud Privé Hébergé</div>
+          <div class="def-desc">L'infrastructure est hébergée <strong>dans un datacenter tiers</strong> (hors site), mais reste dédiée à un seul client avec un accès isolé. Un fournisseur gère le matériel, mais l'environnement reste privé.</div>
+        </div>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q2 — SaaS moins flexible que PaaS pour un développeur</p>
+      <div class="tip info"><span class="tip-icon">💡</span><div>En <strong>SaaS</strong>, le développeur n'a <strong>aucun contrôle</strong> sur la plateforme, le système d'exploitation, l'environnement d'exécution ni les mises à jour. Il utilise uniquement l'application telle quelle (ex: Gmail). En <strong>PaaS</strong>, le développeur garde le contrôle sur le <strong>déploiement et la configuration de ses applications</strong>, ce qui lui permet de choisir ses dépendances, langages et frameworks.</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3 — Les 4 piliers d'une application Cloud Native</p>
+      <div class="pillar-grid">
+        <div class="pillar-card"><div class="pillar-icon">🧩</div><div class="pillar-title">Microservices</div><div class="pillar-desc">Décomposition en petits services indépendants</div></div>
+        <div class="pillar-card"><div class="pillar-icon">📦</div><div class="pillar-title">Conteneurs</div><div class="pillar-desc">Empaquetage et isolation (Docker)</div></div>
+        <div class="pillar-card"><div class="pillar-icon">🔄</div><div class="pillar-title">Livraison Continue</div><div class="pillar-desc">Pipelines CI/CD automatisés</div></div>
+        <div class="pillar-card"><div class="pillar-icon">📝</div><div class="pillar-title">IaC</div><div class="pillar-desc">Infrastructure as Code</div></div>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q4 — Fournisseurs Cloud majeurs</p>
+      <div class="tip success"><span class="tip-icon">🏆</span><div><strong>Leader du marché :</strong> Amazon Web Services (AWS) · Microsoft Azure · Google Cloud Platform (GCP) · Alibaba Cloud · IBM Cloud</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q5 — Application Cloud Native vs Approche Cloud Native</p>
+      <div class="def-grid">
+        <div class="def-card">
+          <div class="def-term">Application Cloud Native</div>
+          <div class="def-desc">Un <strong>logiciel concret</strong> conçu dès le départ pour fonctionner sur le cloud, exploitant les microservices, les conteneurs et la livraison continue (ex: une app e-commerce en microservices sur Docker).</div>
+        </div>
+        <div class="def-card">
+          <div class="def-term">Approche Cloud Native</div>
+          <div class="def-desc">Un <strong>ensemble de méthodes, principes et pratiques</strong> pour concevoir, développer et déployer des applications sur le cloud. C'est la philosophie et la méthodologie, pas le produit final.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- EX1 Ex2 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Exercice 2 – Tableau des responsabilités IaaS / PaaS / SaaS (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <table class="compare-table">
+        <tr>
+          <th>Élément</th>
+          <th>IaaS</th>
+          <th>PaaS</th>
+          <th>SaaS</th>
+        </tr>
+        <tr>
+          <td>Données et Applications</td>
+          <td><span class="badge badge-yellow">Client</span></td>
+          <td><span class="badge badge-yellow">Client</span></td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+        </tr>
+        <tr>
+          <td>Système d'exploitation (OS)</td>
+          <td><span class="badge badge-yellow">Client</span></td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+        </tr>
+        <tr>
+          <td>Infrastructure physique (Serveurs)</td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+          <td><span class="badge badge-blue">Fournisseur</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+ 
+  <!-- EX1 Ex3 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Exercice 3 – Architecture Monolithique & Microservices (4 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;">Q1 — Deux limites de l'architecture monolithique dans ce scénario</p>
+      <ul class="styled-list">
+        <li><strong>Scalabilité non optimisée :</strong> impossible de mettre à l'échelle uniquement le service de paiement — tout l'application doit être redéployée.</li>
+        <li><strong>Défaillance en cascade :</strong> la surcharge du service "Paiement" ralentit et bloque l'ensemble du site, y compris le service "Catalogue" qui n'a rien à voir avec le paiement.</li>
+      </ul>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q2 — Maintenir le Catalogue disponible même si le Paiement est saturé</p>
+      <div class="tip success"><span class="tip-icon">🔧</span><div>
+        <strong>Approche proposée :</strong> Décomposer l'application en microservices indépendants. Le service "Catalogue" et le service "Paiement" tournent dans des processus/conteneurs séparés avec leurs propres ressources.<br><br>
+        <strong>Principe :</strong> c'est le principe d'<strong>isolation des pannes (Fault Isolation)</strong> — la défaillance ou saturation d'un service n'affecte pas les autres services. Chaque microservice est autonome.
+      </div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3 — Composant Cloud Native pour répartir le trafic</p>
+      <div class="def-card">
+        <div class="def-term">Load Balancer / API Gateway</div>
+        <div class="def-desc">L'<strong>API Gateway</strong> (couplée à un load balancer) est le composant Cloud Native qui répartit le trafic entre plusieurs instances d'un même service. Elle sert de point d'entrée unique et équilibre la charge entre les instances disponibles pour éviter la surcharge d'une seule instance.</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- EX1 Ex4 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Exercice 4 – Module convertisseur.js (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;">Q1 — Créer convertisseur.js avec export d'une fonction</p>
+      <div class="code-block">
+        <div class="code-label">// convertisseur.js</div>
+        <pre>function toDirham(euro) {
+    const taux = 11;
+    return euro * taux;
+}
+ 
+module.exports = toDirham;</pre>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q2 — Importer et utiliser dans server.js</p>
+      <div class="code-block">
+        <div class="code-label">// server.js</div>
+        <pre>const toDirham = require('./convertisseur');
+ 
+const montant = 50;
+const resultat = toDirham(montant);
+console.log(`${montant} Euros = ${resultat} Dirhams`);
+// Affiche : 50 Euros = 550 Dirhams</pre>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3.1 — Modifier l'export pour deux fonctions</p>
+      <div class="code-block">
+        <div class="code-label">// convertisseur.js — deux fonctions exportées</div>
+        <pre>function toDirham(euro) {
+    return euro * 11;
+}
+ 
+function toEuro(dirham) {
+    return dirham / 11;
+}
+ 
+module.exports = { toDirham, toEuro };</pre>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3.2 — Modifier l'import dans server.js</p>
+      <div class="code-block">
+        <div class="code-label">// server.js — déstructuration de l'import</div>
+        <pre>const { toDirham, toEuro } = require('./convertisseur');
+ 
+console.log(toDirham(50));  // 550
+console.log(toEuro(550));   // 50</pre>
+      </div>
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>Quand on exporte un <strong>objet</strong> avec <code>module.exports = {}</code>, l'import doit utiliser la <strong>déstructuration</strong> <code>const { func1, func2 } = require(...)</code> pour accéder aux fonctions directement.</div></div>
+    </div>
+  </div>
+ 
+  <!-- EX1 Ex5 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot"></div>
+      <h3>Exercice 5 – Serveur Node.js de base (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// server.js</div>
+        <pre>const http = require('http');
+ 
+const PORT = process.env.APP_PORT || 8080;
+ 
+const server = http.createServer((req, res) => {
+    res.end('Serveur Cloud Native opérationnel');
+});
+ 
+server.listen(PORT, () => {
+    console.log(`Serveur Cloud Native actif sur le port : ${PORT}`);
+});</pre>
+      </div>
+      <div class="tip info"><span class="tip-icon">💡</span><div><code>process.env.APP_PORT</code> lit la variable d'environnement <code>APP_PORT</code>. L'opérateur <code>||</code> signifie : si elle n'existe pas (valeur <code>undefined</code> ou falsy), utiliser <code>8080</code> par défaut.</div></div>
+    </div>
+  </div>
+ 
+  <!-- ══ EXEMPLE 2 ══ -->
+  <div class="part-header" style="border-left-color: var(--accent2); margin-top: 30px;">
+    <span class="part-number" style="color: #c4b5fd; background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3);">EXEMPLE 2</span>
+    <h2>APIs REST Express + MongoDB (stockDB)</h2>
+  </div>
+ 
+  <!-- EX2 Ex1 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent2);"></div>
+      <h3>Exercice 1 – Questions théoriques (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;">Q1 — CRUD et méthodes HTTP</p>
+      <table class="compare-table">
+        <tr><th>Opération CRUD</th><th>Méthode HTTP</th><th>Description</th></tr>
+        <tr><td>Create (Créer)</td><td><span class="badge badge-yellow">POST</span></td><td>Ajouter une nouvelle ressource</td></tr>
+        <tr><td>Read (Lire)</td><td><span class="badge badge-green">GET</span></td><td>Récupérer une ou plusieurs ressources</td></tr>
+        <tr><td>Update (Modifier)</td><td><span class="badge badge-blue">PUT</span></td><td>Mettre à jour une ressource existante</td></tr>
+        <tr><td>Delete (Supprimer)</td><td><span style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 9px;border-radius:20px;font-weight:700;">DELETE</span></td><td>Supprimer une ressource</td></tr>
+      </table>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q2 — Rôle de app.use(express.json())</p>
+      <div class="tip info"><span class="tip-icon">💡</span><div>Ce middleware <strong>parse automatiquement le corps (body) des requêtes HTTP</strong> au format JSON et le rend accessible via <code>req.body</code>. Sans lui, <code>req.body</code> serait <code>undefined</code> pour les requêtes POST/PUT.</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3 — Codes de statut HTTP</p>
+      <div class="def-grid">
+        <div class="def-card"><div class="def-term">201 Created</div><div class="def-desc">La requête a réussi et une <strong>nouvelle ressource a été créée</strong>. Utilisé en réponse à un POST réussi.</div></div>
+        <div class="def-card"><div class="def-term">400 Bad Request</div><div class="def-desc">La requête est <strong>malformée ou incomplète</strong>. Données manquantes ou invalides envoyées par le client (ex: champ requis absent).</div></div>
+        <div class="def-card"><div class="def-term">404 Not Found</div><div class="def-desc">La ressource demandée <strong>n'existe pas</strong> sur le serveur. Ex: produit avec cet ID introuvable.</div></div>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q4 — Collection MongoDB vs Base Relationnelle</p>
+      <table class="compare-table">
+        <tr><th>MongoDB (NoSQL)</th><th>Base Relationnelle (SQL)</th></tr>
+        <tr><td>Collection</td><td>Table</td></tr>
+        <tr><td>Document (objet JSON)</td><td>Ligne / Enregistrement</td></tr>
+        <tr><td>Champ</td><td>Colonne</td></tr>
+      </table>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q5 — Synchrone vs Asynchrone</p>
+      <div class="def-grid">
+        <div class="def-card"><div class="def-term">Synchrone</div><div class="def-desc">Les opérations s'exécutent <strong>l'une après l'autre</strong>. Le programme attend la fin de chaque opération avant de passer à la suivante. Bloque l'exécution.</div></div>
+        <div class="def-card"><div class="def-term">Asynchrone</div><div class="def-desc">Le programme <strong>continue son exécution</strong> sans attendre la fin d'une opération longue (I/O, BDD, réseau). Résultat traité via callback, Promise ou async/await.</div></div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- EX2 Ex2 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent2);"></div>
+      <h3>Exercice 2 – Connexion MongoDB stockDB (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color:var(--text-dim);font-size:13.5px;margin-bottom:12px;">Q1 — Compléter les zones vides :</p>
+      <div class="code-block">
+        <div class="code-label">// Connexion MongoDB — stockDB</div>
+        <pre>const MongoDBClient = require('mongodb')<span style="color:#f87171;font-weight:700;">.MongoClient</span>;
+const url = "mongodb://127.0.0.1:27017";
+const client = new <span style="color:#f87171;font-weight:700;">MongoDBClient</span>(url);
+let db;
+ 
+client<span style="color:#f87171;font-weight:700;">.connect</span>()
+<span style="color:#f87171;font-weight:700;">.then</span>(() => {
+    console.log("Connecté !");
+    db = client.db("<span style="color:#f87171;font-weight:700;">stockDB</span>");
+})</pre>
+      </div>
+      <div class="tip success"><span class="tip-icon">✅</span><div><strong>Q2 — Ce que fait ce bloc :</strong> Il établit une connexion asynchrone à un serveur MongoDB local sur le port 27017, puis sélectionne la base de données <code>stockDB</code> pour être utilisée dans le reste de l'application via la variable <code>db</code>.</div></div>
+    </div>
+  </div>
+ 
+  <!-- EX2 Ex3 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent2);"></div>
+      <h3>Exercice 3 – Route GET /produits/:nom (4 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Route GET — rechercher un produit par nom dans produits.json</div>
+        <pre>const express = require('express');
+const app = express();
+const fs = require('fs');
+ 
+app.get('/produits/:nom', (req, res) => {
+    const nom = req.params.nom;
+ 
+    // Lire le fichier JSON
+    const data = fs.readFileSync('./produits.json', 'utf-8');
+    const produits = JSON.parse(data);
+ 
+    // Rechercher le produit par nom
+    const produit = produits.find(p => p.nom === nom);
+ 
+    if (!produit) {
+        return res.status(404).json({
+            message: `Produit "${nom}" non trouvé`
+        });
+    }
+ 
+    res.json(produit);
+});</pre>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- EX2 Ex4 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent2);"></div>
+      <h3>Exercice 4 – Route POST /produits (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Route POST — ajouter un produit dans la collection articles (MongoDB)</div>
+        <pre>app.use(express.json()); // middleware pour parser le body
+ 
+app.post('/produits', async (req, res) => {
+    try {
+        const { nom, prix } = req.body;
+ 
+        // Vérification : nom et prix obligatoires
+        if (!nom || !prix) {
+            return res.status(400).json({
+                message: "Le nom et le prix sont obligatoires"
+            });
+        }
+ 
+        const nouveauProduit = { nom, prix };
+ 
+        // Insertion dans la collection articles
+        const result = await db.collection('articles').insertOne(nouveauProduit);
+ 
+        res.status(201).json({
+            message: "Produit ajouté avec succès",
+            id: result.insertedId
+        });
+ 
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error });
+    }
+});</pre>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- EX2 Ex5 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent2);"></div>
+      <h3>Exercice 5 – Route GET /produits/chercher?prix (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>La route <code>/produits/chercher</code> doit être déclarée <strong>AVANT</strong> <code>/produits/:nom</code> sinon Express interprétera "chercher" comme un <code>:nom</code>.</div></div>
+      <div class="code-block">
+        <div class="code-label">// Route GET — filtrer les produits par prix (query param)</div>
+        <pre>app.get('/produits/chercher', async (req, res) => {
+    try {
+        // Récupérer le prix depuis le paramètre de requête
+        // ex: /produits/chercher?prix=100
+        const prixMin = parseFloat(req.query.prix) || 0;
+ 
+        const produits = await db.collection('articles')
+            .find({ prix: { $gt: prixMin } })
+            .toArray();
+ 
+        res.json(produits);
+ 
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error });
+    }
+});</pre>
+      </div>
+      <div class="tip info"><span class="tip-icon">💡</span><div><code>$gt</code> = "greater than" (strictement supérieur à). Pour supérieur ou égal : <code>$gte</code>. Le paramètre URL est lu avec <code>req.query.prix</code> et converti en nombre avec <code>parseFloat()</code>.</div></div>
+    </div>
+  </div>
+ 
+  <!-- ══ EXEMPLE 3 ══ -->
+  <div class="part-header" style="border-left-color: var(--accent3); margin-top: 30px;">
+    <span class="part-number" style="color: #6ee7b7; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3);">EXEMPLE 3</span>
+    <h2>APIs REST Express + MongoDB (MonAPI / patients)</h2>
+  </div>
+ 
+  <!-- EX3 Ex1 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent3);"></div>
+      <h3>Exercice 1 – Questions théoriques (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;">Q1 — Synchrone vs Asynchrone</p>
+      <div class="def-grid">
+        <div class="def-card"><div class="def-term">Synchrone</div><div class="def-desc">Les opérations s'exécutent <strong>séquentiellement</strong>. Chaque ligne attend la fin de la précédente. Risque de bloquer le thread principal.</div></div>
+        <div class="def-card"><div class="def-term">Asynchrone</div><div class="def-desc">Le programme <strong>ne bloque pas</strong> en attendant une opération. Utilise des callbacks, Promises ou <code>async/await</code>. Idéal pour les I/O (BDD, réseau).</div></div>
+      </div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q2 — req.body et outil de test</p>
+      <div class="tip info"><span class="tip-icon">💡</span><div><code>req.body</code> est l'objet contenant les données envoyées dans le <strong>corps (body) de la requête HTTP</strong> (ex: données d'un formulaire POST/PUT en JSON). Pour l'utiliser, le middleware <code>express.json()</code> est nécessaire. L'outil de test : <strong>Postman</strong>.</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q3 — Rôle de .toArray() après .find()</p>
+      <div class="tip info"><span class="tip-icon">💡</span><div>La méthode <code>.find()</code> retourne un <strong>curseur MongoDB</strong> (pas directement un tableau). <code>.toArray()</code> convertit ce curseur en un <strong>tableau JavaScript</strong> de documents, utilisable directement dans le code (ex: <code>res.json()</code>).</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q4 — Pourquoi try...catch avec les opérations async sur BDD</p>
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>Les opérations asynchrones (connexion BDD, requêtes) peuvent <strong>échouer</strong> pour des raisons externes : serveur MongoDB indisponible, requête invalide, timeout réseau... Sans <code>try...catch</code>, une erreur non gérée ferait <strong>planter le serveur</strong>. Le bloc <code>catch</code> permet de renvoyer une réponse d'erreur 500 propre au client.</div></div>
+ 
+      <p style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px;margin:16px 0 10px;">Q5 — CRUD et méthodes HTTP</p>
+      <table class="compare-table">
+        <tr><th>CRUD</th><th>HTTP</th></tr>
+        <tr><td>Create</td><td><span class="badge badge-yellow">POST</span></td></tr>
+        <tr><td>Read</td><td><span class="badge badge-green">GET</span></td></tr>
+        <tr><td>Update</td><td><span class="badge badge-blue">PUT</span></td></tr>
+        <tr><td>Delete</td><td><span style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 9px;border-radius:20px;font-weight:700;">DELETE</span></td></tr>
+      </table>
+    </div>
+  </div>
+ 
+  <!-- EX3 Ex2 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent3);"></div>
+      <h3>Exercice 2 – Connexion MongoDB MonAPI (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Connexion MongoDB — MonAPI</div>
+        <pre>const MongoDBClient = require('mongodb')<span style="color:#f87171;font-weight:700;">.MongoClient</span>;
+const app = express();
+const url = "mongodb://127.0.0.1:27017";
+const client = new MongoDBClient(<span style="color:#f87171;font-weight:700;">url</span>);
+let db;
+ 
+client<span style="color:#f87171;font-weight:700;">.connect</span>()
+.then(() => {
+    console.log("Connexion réussie");
+    db = client.db("<span style="color:#f87171;font-weight:700;">MonAPI</span>");
+})
+.catch(err => console.log("Erreur :", err));</pre>
+      </div>
+      <div class="tip success"><span class="tip-icon">✅</span><div><strong>Q2 — Ce que fait ce bloc :</strong> Il se connecte de manière <strong>asynchrone</strong> au serveur MongoDB local (port 27017). En cas de succès, il sélectionne la base de données <code>MonAPI</code> et la stocke dans la variable globale <code>db</code> pour être utilisée dans toutes les routes. En cas d'échec, l'erreur est affichée dans la console.</div></div>
+    </div>
+  </div>
+ 
+  <!-- EX3 Ex3 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent3);"></div>
+      <h3>Exercice 3 – Route GET /patients/:id (4 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Route GET — récupérer un patient par ID depuis patients.json</div>
+        <pre>const express = require('express');
+const app = express();
+const fs = require('fs');
+ 
+app.get('/patients/:id', (req, res) => {
+    // Conversion de l'ID en nombre
+    const id = parseInt(req.params.id);
+ 
+    // Lire le fichier JSON
+    const data = fs.readFileSync('./patients.json', 'utf-8');
+    const patients = JSON.parse(data);
+ 
+    // Rechercher le patient par son identifiant
+    const patient = patients.find(p => p.id === id);
+ 
+    if (!patient) {
+        return res.status(404).json({
+            message: `Patient avec l'ID ${id} non trouvé`
+        });
+    }
+ 
+    // Retourner le patient au format JSON
+    res.json(patient);
+});</pre>
+      </div>
+      <div class="tip info"><span class="tip-icon">💡</span><div><code>req.params.id</code> retourne toujours une <strong>chaîne de caractères (string)</strong>. Il faut le convertir avec <code>parseInt()</code> pour comparer avec des IDs numériques dans le JSON.</div></div>
+    </div>
+  </div>
+ 
+  <!-- EX3 Ex4 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent3);"></div>
+      <h3>Exercice 4 – Route PUT /patients/:id (5 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="code-block">
+        <div class="code-label">// Route PUT — modifier le téléphone d'un patient dans la collection rendezvous</div>
+        <pre>app.put('/patients/:id', async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const { telephone } = req.body;
+ 
+        // Vérifier que le patient existe déjà dans la BDD
+        const patientExistant = await db.collection('rendezvous')
+            .findOne({ id: id });
+ 
+        if (!patientExistant) {
+            return res.status(404).json({
+                message: `Patient avec l'ID ${id} non trouvé`
+            });
+        }
+ 
+        // Modifier le numéro de téléphone
+        await db.collection('rendezvous').updateOne(
+            { id: id },
+            { $set: { telephone: telephone } }
+        );
+ 
+        res.status(201).json({
+            message: "Numéro de téléphone mis à jour avec succès"
+        });
+ 
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error });
+    }
+});</pre>
+      </div>
+      <div class="tip important"><span class="tip-icon">⚠️</span><div><code>$set</code> est l'opérateur MongoDB pour <strong>modifier uniquement les champs spécifiés</strong> sans écraser tout le document. Sans <code>$set</code>, le document entier serait remplacé par <code>{ telephone: ... }</code>.</div></div>
+    </div>
+  </div>
+ 
+  <!-- EX3 Ex5 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-dot" style="background:var(--accent3);"></div>
+      <h3>Exercice 5 – Route GET /patients/chercher?age (3 pts)</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="tip important"><span class="tip-icon">⚠️</span><div>Comme pour l'Exemple 2, déclarer <code>/patients/chercher</code> <strong>avant</strong> <code>/patients/:id</code> pour éviter le conflit de routes.</div></div>
+      <div class="code-block">
+        <div class="code-label">// Route GET — filtrer les patients par âge (query param)</div>
+        <pre>app.get('/patients/chercher', async (req, res) => {
+    try {
+        // Récupérer l'âge max depuis le paramètre de requête
+        // ex: /patients/chercher?age=30
+        const ageMax = parseInt(req.query.age) || 100;
+ 
+        const patients = await db.collection('rendezvous')
+            .find({ age: { $lt: ageMax } })
+            .toArray();
+ 
+        res.json(patients);
+ 
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error });
+    }
+});</pre>
+      </div>
+      <div class="tip info"><span class="tip-icon">💡</span><div>
+        <strong>Opérateurs MongoDB de comparaison :</strong><br>
+        <code>$gt</code> → supérieur à &nbsp;|&nbsp; <code>$gte</code> → supérieur ou égal &nbsp;|&nbsp; <code>$lt</code> → inférieur à &nbsp;|&nbsp; <code>$lte</code> → inférieur ou égal<br><br>
+        Le paramètre URL est lu via <code>req.query.age</code> et converti en entier avec <code>parseInt()</code>.
+      </div></div>
+    </div>
+  </div>
+ 
+</div><!-- /exams container -->
+ 
+<footer>
+  M214 – Créer une Application Cloud Native · OFPPT · Filière Développement Digital – Web Full Stack<br>
+  <span style="color: var(--accent); margin-top: 6px; display:inline-block;">Bonne chance pour ton examen ! 🎯</span>
+</footer>
+ 
+<script>
+  function toggle(header) {
+    const section = header.parentElement;
+    section.classList.toggle('collapsed');
+  }
+ 
+  // Smooth active nav highlight on scroll
+  const sections = document.querySelectorAll('[id^="part"]');
+  const navLinks = document.querySelectorAll('nav a');
+ 
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.style.borderBottomColor = 'transparent');
+        navLinks.forEach(l => l.style.color = '');
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (active) {
+          active.style.color = 'var(--accent)';
+          active.style.borderBottomColor = 'var(--accent)';
+        }
+      }
+    });
+  }, { threshold: 0.2 });
+ 
+  sections.forEach(s => observer.observe(s));
+</script>
+ 
+</body>
+</html>
